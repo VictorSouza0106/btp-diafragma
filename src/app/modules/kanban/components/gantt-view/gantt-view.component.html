@@ -1,0 +1,50 @@
+<section class="gantt" aria-label="Cronograma do quadro ativo">
+  @if (store.taskCount() === 0) {
+    <div class="gantt__empty"><h2>Nenhuma tarefa neste quadro</h2><p>Crie uma tarefa no Kanban para começar o planejamento.</p><button type="button" (click)="showKanban.emit()">Ir para Kanban</button></div>
+  } @else {
+    @if (store.plannedTasks().length) {
+      <div class="gantt__controls">
+        <span class="gantt__range">{{ rangeLabel() }}</span>
+        <div class="gantt__navigation" aria-label="Navegação da linha do tempo">
+          <button type="button" (click)="shift(-1)" aria-label="Semana anterior">←</button>
+          <button type="button" (click)="goToday()">Hoje</button>
+          <button type="button" (click)="shift(1)" aria-label="Próxima semana">→</button>
+        </div>
+      </div>
+      <div #timelineScroll class="gantt__scroll" tabindex="0" aria-label="Linha do tempo; use rolagem horizontal para ver mais dias">
+        <div class="gantt__table">
+          <div class="gantt__header gantt__row">
+            <div class="gantt__task-head">Tarefa · status</div>
+            <div class="gantt__days" [style.width.px]="trackWidth">
+              @for (day of days(); track day.day) { <span class="gantt__day" [class.gantt__day--today]="day.day === today()" [title]="day.full" [attr.aria-label]="day.full">{{ day.label }}<small>{{ day.month }}</small></span> }
+            </div>
+          </div>
+          @for (task of store.plannedTasks(); track task.id) {
+            <div class="gantt__row">
+              <div class="gantt__task"><button type="button" [title]="task.title" (click)="editTask.emit(task.id)" [attr.aria-label]="'Editar datas de ' + task.title + ', ' + store.columnTitle(task.columnId) + ', ' + task.startDate + ' a ' + task.endDate">{{ task.title }}</button><span>{{ store.columnTitle(task.columnId) }}</span><small [title]="task.startDate + ' a ' + task.endDate">{{ task.startDate }} a {{ task.endDate }}</small></div>
+              <div class="gantt__track" [style.width.px]="trackWidth">
+                @if (todayPosition() >= 0 && todayPosition() < trackWidth) { <span class="gantt__today" [style.left.px]="todayPosition()" aria-hidden="true"></span> }
+                @if (visible(task)) {
+                  <button class="gantt__bar" type="button" [style.left.px]="offset(task)" [style.width.px]="width(task)" (click)="editTask.emit(task.id)" [attr.aria-label]="task.title + ', ' + store.columnTitle(task.columnId) + ', ' + task.startDate + ' a ' + task.endDate + '. Editar datas'" [title]="task.title + ' · ' + task.startDate + ' a ' + task.endDate"></button>
+                } @else {
+                  <button type="button" class="gantt__jump" (click)="jump(task)" [attr.aria-label]="'Ver período de ' + task.title + ': ' + task.startDate + ' a ' + task.endDate"><span>Ver período</span><span class="gantt__jump-dates">: {{ task.startDate }} a {{ task.endDate }}</span></button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else { <p class="gantt__intro">Planeje as tarefas abaixo para vê-las na linha do tempo.</p> }
+
+    <section class="gantt__undated" aria-labelledby="undated-title">
+      <h2 id="undated-title">Sem datas <span>{{ store.undatedTasks().length }}</span></h2>
+      @for (task of store.undatedTasks(); track task.id) {
+        <div class="gantt__undated-row">
+          <div><strong>{{ task.title }}</strong><span>{{ store.columnTitle(task.columnId) }} · {{ missing(task) }}</span>@if (existingDate(task)) { <small>{{ existingDate(task) }}</small> }</div>
+          <button type="button" (click)="editTask.emit(task.id)" [attr.aria-label]="'Editar datas de ' + task.title">Editar datas</button>
+        </div>
+      } @empty { <p class="gantt__complete">Nenhuma tarefa sem datas.</p> }
+      @if (store.undatedTasks().length) { <p class="gantt__hint">Estas tarefas continuam no Kanban.</p> }
+    </section>
+  }
+</section>

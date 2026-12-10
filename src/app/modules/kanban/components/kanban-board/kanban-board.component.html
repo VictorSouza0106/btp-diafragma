@@ -85,11 +85,16 @@
         ></span>
         <span class="board-toolbar__name">{{ store.activeBoard().name }}</span>
       </div>
+      <div class="view-switch" role="group" aria-label="Visualização do quadro">
+        <button type="button" [attr.aria-pressed]="view() === 'kanban'" (click)="view.set('kanban')">Kanban</button>
+        <button type="button" [attr.aria-pressed]="view() === 'gantt'" (click)="view.set('gantt')">Gantt</button>
+      </div>
     </div>
 
+    @if (view() === 'kanban') {
     <section class="kanban-grid" aria-label="Quadro Kanban">
       @for (column of store.activeBoard().columns; track store.activeBoard().id + column.id) {
-        <app-kanban-column [column]="column" />
+        <app-kanban-column [column]="column" (editTask)="openEdit($event)" />
       }
       <div class="add-column">
         @if (isAddingColumn()) {
@@ -124,6 +129,29 @@
         }
       </div>
     </section>
+    } @else {
+      <app-gantt-view (editTask)="openEdit($event)" (showKanban)="view.set('kanban')" />
+    }
+
+    @if (editingTask(); as task) {
+      <div class="task-editor-backdrop">
+        <section class="task-editor" role="dialog" aria-modal="true" aria-labelledby="task-editor-title" (keydown.escape)="cancelEdit()" (keydown.tab)="trapDialogFocus($event)">
+          <h2 id="task-editor-title">Planejar tarefa</h2>
+          <p class="task-editor__title">{{ task.title }}</p>
+          <p class="task-editor__status">Status: {{ store.columnTitle(task.columnId) }}</p>
+          <form (submit)="saveDates($event, startDate, endDate)" novalidate>
+            <label for="planned-start">Início planejado</label>
+            <input #startDate id="planned-start" type="text" inputmode="numeric" placeholder="AAAA-MM-DD" [value]="task.startDate ?? ''" [attr.aria-invalid]="!!fieldErrors().start" [attr.aria-describedby]="fieldErrors().start ? 'planned-start-error' : null" />
+            @if (fieldErrors().start) { <p id="planned-start-error" class="task-editor__error">{{ fieldErrors().start }}</p> }
+            <label for="planned-end">Fim planejado</label>
+            <input #endDate id="planned-end" type="text" inputmode="numeric" placeholder="AAAA-MM-DD" [value]="task.endDate ?? ''" [attr.aria-invalid]="!!fieldErrors().end" [attr.aria-describedby]="fieldErrors().end ? 'planned-end-error' : null" />
+            @if (fieldErrors().end) { <p id="planned-end-error" class="task-editor__error">{{ fieldErrors().end }}</p> }
+            @if (storageError()) { <p class="task-editor__error" role="alert">Não foi possível salvar neste navegador. A alteração está disponível nesta sessão, mas pode se perder ao recarregar.</p> }
+            <div class="task-editor__actions"><button type="button" (click)="cancelEdit()">Cancelar</button><button type="submit">Salvar</button></div>
+          </form>
+        </section>
+      </div>
+    }
 
     <p class="app-shell__storage-note">
       Ao remover uma coluna, as tarefas vão para a coluna vizinha. Quadros e tarefas ficam salvos
