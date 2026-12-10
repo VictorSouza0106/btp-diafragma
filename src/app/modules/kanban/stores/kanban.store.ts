@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { civilDay, dateErrors } from './planned-dates';
 
 export interface KanbanColumn {
   id: string;
@@ -17,7 +18,11 @@ export interface KanbanTask {
   boardId: string;
   title: string;
   columnId: string;
+  startDate?: string;
+  endDate?: string;
 }
+
+export type DateSaveResult = 'saved' | 'storage-error' | 'invalid' | 'not-found';
 
 interface KanbanState {
   boards: KanbanBoard[];
@@ -103,6 +108,40 @@ export class KanbanStore {
     const state = this.state();
     return state.tasks.filter((task) => task.boardId === state.activeBoardId).length;
   });
+  readonly activeTasks = computed(() => {
+    const state = this.state();
+    return state.tasks.filter((task) => task.boardId === state.activeBoardId);
+  });
+  readonly plannedTasks = computed(() => this.activeTasks()
+    .map((task, index) => ({ task, index }))
+    .filter(({ task }) => {
+      const start = civilDay(task.startDate ?? '');
+      const end = civilDay(task.endDate ?? '');
+      return start !== null && end !== null && end >= start;
+    })
+    .sort((a, b) => (a.task.startDate ?? '').localeCompare(b.task.startDate ?? '') || a.index - b.index)
+    .map(({ task }) => task));
+  readonly undatedTasks = computed(() => {
+    const plannedIds = new Set(this.plannedTasks().map((task) => task.id));
+    return this.activeTasks().filter((task) => !plannedIds.has(task.id));
+  });
+
+  columnTitle(columnId: string): string {
+    return this.activeBoard().columns.find((column) => column.id === columnId)?.title ?? 'Coluna desconhecida';
+  }
+
+  updateTaskDates(id: string, startDate: string, endDate: string): DateSaveResult {
+    if (Object.keys(dateErrors(startDate, endDate)).length) return 'invalid';
+    const state = this.state();
+    if (!state.tasks.some((task) => task.id === id && task.boardId === state.activeBoardId)) return 'not-found';
+    const next = {
+      ...state,
+      tasks: state.tasks.map((task) => task.id === id && task.boardId === state.activeBoardId
+        ? { ...task, startDate: startDate || undefined, endDate: endDate || undefined }
+        : task),
+    };
+    return this.saveState(next) ? 'saved' : 'storage-error';
+  }
 
   tasksFor(columnId: string): KanbanTask[] {
     const state = this.state();
@@ -288,7 +327,12 @@ export class KanbanStore {
     );
     const tasks = value['tasks']
       .filter(isTask)
-      .filter((task) => validColumns.has(task.boardId + ':' + task.columnId));
+      .filter((task) => validColumns.has(task.boardId + ':' + task.columnId))
+      .map((task) => ({
+        ...task,
+        startDate: typeof task.startDate === 'string' ? task.startDate : undefined,
+        endDate: typeof task.endDate === 'string' ? task.endDate : undefined,
+      }));
     const activeBoardId = boards.some((board) => board.id === value['activeBoardId'])
       ? (value['activeBoardId'] as string)
       : boards[0].id;
@@ -378,13 +422,15 @@ export class KanbanStore {
     }
   }
 
-  private saveState(state: KanbanState): void {
+  private saveState(state: KanbanState): boolean {
     this.state.set(state);
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
     } catch {
       // The board still works in memory when browser storage is unavailable.
+      return false;
     }
   }
 }

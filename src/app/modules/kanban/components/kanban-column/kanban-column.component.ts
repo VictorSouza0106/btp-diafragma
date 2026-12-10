@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Input, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, Output, signal, ViewChild } from '@angular/core';
 import { KanbanDragStore } from '../../stores/kanban-drag.store';
 import { KanbanColumn, KanbanStore } from '../../stores/kanban.store';
 
@@ -9,6 +9,7 @@ import { KanbanColumn, KanbanStore } from '../../stores/kanban.store';
 })
 export class KanbanColumnComponent {
   @Input({ required: true }) column!: KanbanColumn;
+  @Output() editTask = new EventEmitter<string>();
   @ViewChild('titleInput') private titleInput?: ElementRef<HTMLInputElement>;
 
   protected readonly store = inject(KanbanStore);

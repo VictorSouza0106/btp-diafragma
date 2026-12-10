@@ -1,6 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { KanbanStore } from './modules/kanban/stores/kanban.store';
+import { dayString, localCivilDay } from './modules/kanban/stores/planned-dates';
 
 const CURRENT_KEY = 'diafragma.kanban.boards.v2';
 const PREVIOUS_KEY = 'diafragma.kanban.boards.v1';
@@ -106,7 +107,7 @@ describe('Kanban board', () => {
     );
 
     const saved = JSON.parse(localStorage.getItem(CURRENT_KEY) ?? '{}') as {
-      tasks: Array<{ columnId: string }>;
+      tasks: { columnId: string }[];
     };
     expect(saved.tasks[0]?.columnId).toBe('done');
   });
@@ -331,5 +332,108 @@ describe('Kanban board', () => {
     const restored = new KanbanStore();
     expect(restored.activeBoard().columns.length).toBe(4);
     expect(restored.tasksFor('done')[0]?.title).toBe('Tarefa anterior');
+  });
+
+  it('troca de visualização e quadro sem perder tarefas ou a vista Gantt', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    submitTask(root.querySelector('[data-status=done]') as HTMLElement, 'Concluída');
+    fixture.detectChanges();
+    root.querySelectorAll<HTMLButtonElement>('.view-switch button')[1].click();
+    fixture.detectChanges();
+    expect(root.querySelector('.gantt__undated-row')?.textContent).toContain('Concluída');
+    submitName(root, 'new-board-name', 'Outro');
+    fixture.detectChanges();
+    expect(root.querySelector('.gantt')).not.toBeNull();
+    expect(root.querySelector('.gantt__empty')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('.board-tab')?.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.gantt__undated-row').length).toBe(1);
+    expect(root.querySelector('.board-summary__count')?.textContent).toBe('1');
+  });
+
+  it('edita datas pelo Kanban e pelo Gantt, corrige erro e preserva cancelamento', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    submitTask(root.querySelector('[data-status=new]') as HTMLElement, 'Marco');
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.task-card__edit')!.click();
+    fixture.detectChanges();
+    const start = root.querySelector<HTMLInputElement>('#planned-start')!;
+    const end = root.querySelector<HTMLInputElement>('#planned-end')!;
+    start.value = '2026-02-30'; end.value = '2026-03-01';
+    start.closest('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('#planned-start-error')).not.toBeNull();
+    expect(start.value).toBe('2026-02-30');
+    start.value = '2026-03-03';
+    start.closest('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('#planned-end-error')?.textContent).toContain('anterior');
+    end.value = '2026-03-03';
+    start.closest('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('.task-editor')).toBeNull();
+    root.querySelectorAll<HTMLButtonElement>('.view-switch button')[1].click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.gantt__jump').length).toBe(1);
+    root.querySelector<HTMLButtonElement>('.gantt__jump')?.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.gantt__bar').length).toBe(1);
+    root.querySelector<HTMLButtonElement>('.gantt__bar')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.task-editor')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('.task-editor__actions button')?.click();
+    fixture.detectChanges();
+    expect(new KanbanStore().plannedTasks()[0].startDate).toBe('2026-03-03');
+  });
+
+  it('desenha fim inclusivo para um e três dias', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const store = TestBed.inject(KanbanStore);
+    const today = localCivilDay();
+    store.addTask('Um dia', 'new');
+    store.addTask('Três dias', 'done');
+    const [one, three] = store.activeTasks();
+    store.updateTaskDates(one.id, dayString(today), dayString(today));
+    store.updateTaskDates(three.id, dayString(today), dayString(today + 2));
+    fixture.detectChanges();
+    root.querySelectorAll<HTMLButtonElement>('.view-switch button')[1].click();
+    fixture.detectChanges();
+    const bars = root.querySelectorAll<HTMLElement>('.gantt__bar');
+    expect(bars[0].style.width).toBe('52px');
+    expect(bars[1].style.width).toBe('156px');
+    expect(bars[1].getAttribute('aria-label')).toContain(dayString(today + 2));
+  });
+
+  it('atualiza Hoje quando a página atravessa a meia-noite local', () => {
+    vi.stubEnv('TZ', 'America/Sao_Paulo');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-11T02:30:00Z'));
+    let fixture: ComponentFixture<App> | undefined;
+    try {
+      const store = TestBed.inject(KanbanStore);
+      store.addTask('Planejar', 'new');
+      store.updateTaskDates(store.activeTasks()[0].id, '2026-12-10', '2026-12-11');
+      fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      root.querySelectorAll<HTMLButtonElement>('.view-switch button')[1].click();
+      fixture.detectChanges();
+      expect(root.querySelector('.gantt__day--today')?.getAttribute('title')).toContain('10 de dez.');
+
+      vi.setSystemTime(new Date('2026-12-11T03:00:00Z'));
+      root.querySelector<HTMLButtonElement>('.gantt__navigation button:nth-child(2)')?.click();
+      fixture.detectChanges();
+      expect(root.querySelector('.gantt__day--today')?.getAttribute('title')).toContain('11 de dez.');
+    } finally {
+      fixture?.destroy();
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
   });
 });

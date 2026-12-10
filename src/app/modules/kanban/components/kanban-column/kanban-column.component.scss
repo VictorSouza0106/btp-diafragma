@@ -179,6 +179,19 @@
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
+
+  &__edit {
+    min-height: 36px;
+    padding: 6px 8px;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+  }
 }
 
 .empty-state {
@@ -263,3 +276,5 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+.task-card__edit:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

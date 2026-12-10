@@ -63,6 +63,8 @@
           <span class="task-card__kind">TAREFA</span>
         </div>
         <p class="task-card__title">{{ task.title }}</p>
+        <button class="task-card__edit" type="button" (click)="editTask.emit(task.id)"
+          [attr.aria-label]="'Editar datas de ' + task.title">Editar datas</button>
       </article>
     } @empty {
       <div class="empty-state">

@@ -1,0 +1,47 @@
+:host { display: block; }
+* { box-sizing: border-box; }
+.gantt {
+  color: var(--color-text);
+  &__controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  &__range { font-size: 13px; font-weight: 700; }
+  &__navigation { display: flex; gap: 6px; }
+  button { font: inherit; cursor: pointer; }
+  &__navigation button, &__empty button, &__undated-row button, &__jump { min-height: 40px; padding: 7px 12px; color: var(--color-accent); background: var(--color-accent-soft); border: 1px solid var(--color-border-strong); border-radius: 8px; font-size: 12px; font-weight: 700; }
+  button:focus-visible, &__scroll:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  &__scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+  &__table { width: max-content; min-width: 100%; }
+  &__row { display: flex; min-height: 58px; border-bottom: 1px solid var(--color-border); }
+  &__row:last-child { border-bottom: 0; }
+  &__header { position: sticky; top: 0; z-index: 2; min-height: 55px; background: var(--color-column); }
+  &__task-head, &__task { position: sticky; left: 0; z-index: 4; flex: 0 0 220px; width: 220px; padding: 9px 12px; background: var(--color-surface); border-right: 1px solid var(--color-border); }
+  &__task-head { z-index: 5; display: flex; align-items: center; background: var(--color-column); color: var(--color-text-muted); font-size: 11px; font-weight: 750; }
+  &__task { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+  &__task button { width: 100%; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); background: none; border: 0; font-size: 12px; font-weight: 700; text-align: left; }
+  &__task span { color: var(--color-text-muted); font-size: 11px; }
+  &__task small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font-size: 10px; }
+  &__days, &__track { position: relative; flex: none; display: flex; }
+  &__day { flex: 0 0 52px; width: 52px; min-width: 0; overflow: hidden; padding: 7px 2px; border-right: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 11px; text-align: center; white-space: nowrap; }
+  &__day small { display: block; margin-top: 4px; font-size: 10px; white-space: nowrap; }
+  &__day--today { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 800; }
+  &__track { align-items: center; overflow: hidden; background: repeating-linear-gradient(to right, transparent 0, transparent 51px, var(--color-border) 51px, var(--color-border) 52px); }
+  &__today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-focus); opacity: .7; }
+  &__bar { position: absolute; z-index: 1; min-height: 34px; padding: 0; background: var(--color-brand-main); border: 2px solid var(--color-accent); border-radius: 6px; }
+  &__bar:hover { filter: brightness(1.12); }
+  &__jump { margin-left: 10px; white-space: nowrap; }
+  &__undated { margin-top: 22px; }
+  &__undated h2 { display: flex; gap: 9px; align-items: center; margin: 0 0 10px; font-size: 15px; }
+  &__undated h2 span { padding: 2px 7px; border-radius: 6px; color: var(--color-accent); background: var(--color-accent-soft); font-size: 11px; }
+  &__undated-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-card); }
+  &__undated-row div { min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+  &__undated-row strong { font-size: 12px; }
+  &__undated-row span, &__undated-row small, &__hint, &__complete, &__intro { color: var(--color-text-muted); font-size: 11px; }
+  &__empty { padding: 34px 20px; text-align: center; background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: 12px; }
+  &__empty h2 { margin: 0; font-size: 17px; }
+  &__empty p { color: var(--color-text-muted); font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .gantt__task, .gantt__task-head { flex-basis: 138px; width: 138px; padding-inline: 8px; }
+  .gantt__undated-row { align-items: stretch; flex-direction: column; }
+  .gantt__undated-row button { align-self: flex-start; }
+  .gantt__jump-dates { display: none; }
+}
