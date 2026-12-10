@@ -1,0 +1,133 @@
+<div class="app-shell">
+  <header class="app-shell__topbar">
+    <div class="brand" aria-label="Diafragma">
+      <span class="brand__mark" aria-hidden="true"><span class="brand__mark-inner"></span></span>
+      <span class="brand__name">diafragma<span class="brand__period">.</span></span>
+    </div>
+    <div class="app-shell__workspace">
+      <span class="app-shell__workspace-status" aria-hidden="true"></span>
+      <span class="app-shell__workspace-label">Espaço de trabalho</span>
+      <button
+        type="button"
+        class="app-shell__theme-toggle"
+        [attr.aria-label]="theme() === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"
+        [attr.aria-pressed]="theme() === 'dark'"
+        (click)="toggleTheme()"
+      >
+        <span aria-hidden="true">{{ theme() === 'dark' ? '☀' : '☾' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell__main">
+    <section class="board-intro" aria-labelledby="board-title">
+      <div class="board-intro__copy">
+        <p class="board-intro__eyebrow">
+          <span class="board-intro__eyebrow-line"></span> ORGANIZAÇÃO VISUAL
+        </p>
+        <h1 class="board-intro__title" id="board-title">Um passo de cada vez.</h1>
+        <p class="board-intro__description">
+          Um lugar simples para tirar as ideias da cabeça e acompanhar o que está acontecendo.
+        </p>
+      </div>
+      <div class="board-summary" aria-live="polite">
+        <span class="board-summary__label">NO QUADRO</span>
+        <span class="board-summary__count">{{ store.taskCount() }}</span>
+        @if (store.taskCount() === 1) {
+          <span class="board-summary__caption">tarefa no total</span>
+        } @else {
+          <span class="board-summary__caption">tarefas no total</span>
+        }
+      </div>
+    </section>
+
+    <section class="board-picker" aria-label="Meus quadros">
+      <div class="board-picker__heading">
+        <span class="board-picker__label">MEUS QUADROS</span>
+        <span class="board-picker__total">{{ store.boards().length }} no total</span>
+      </div>
+      <div class="board-picker__content">
+        <div class="board-picker__tabs">
+          @for (board of store.boards(); track board.id) {
+            <button
+              type="button"
+              class="board-tab"
+              [class.board-tab--active]="store.activeBoard().id === board.id"
+              [attr.aria-pressed]="store.activeBoard().id === board.id"
+              (click)="selectBoard(board.id)"
+            >
+              <span class="board-tab__icon" aria-hidden="true">▦</span>
+              <span class="board-tab__name">{{ board.name }}</span>
+            </button>
+          }
+        </div>
+        <form class="board-form" (submit)="createBoard($event, boardName)">
+          <label class="u-visually-hidden" for="new-board-name">Nome do novo quadro</label>
+          <input
+            #boardName
+            class="board-form__input"
+            id="new-board-name"
+            type="text"
+            placeholder="Nome do novo quadro"
+            maxlength="60"
+            required
+          />
+          <button class="board-form__button" type="submit">+ Criar quadro</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="board-toolbar">
+      <div class="board-toolbar__title">
+        <span class="board-toolbar__icon" aria-hidden="true"
+          ><span class="board-toolbar__icon-bar"></span><span class="board-toolbar__icon-bar"></span
+          ><span class="board-toolbar__icon-bar"></span
+        ></span>
+        <span class="board-toolbar__name">{{ store.activeBoard().name }}</span>
+      </div>
+    </div>
+
+    <section class="kanban-grid" aria-label="Quadro Kanban">
+      @for (column of store.activeBoard().columns; track store.activeBoard().id + column.id) {
+        <app-kanban-column [column]="column" />
+      }
+      <div class="add-column">
+        @if (isAddingColumn()) {
+          <form class="add-column__form" (submit)="createColumn($event, columnName)">
+            <label class="u-visually-hidden" for="new-column-name">Nome da nova coluna</label>
+            <input
+              #columnName
+              class="add-column__input"
+              id="new-column-name"
+              type="text"
+              placeholder="Nome da coluna"
+              maxlength="60"
+              required
+              (keydown.escape)="cancelAddingColumn()"
+            />
+            <div class="add-column__actions">
+              <button class="add-column__submit" type="submit">Criar coluna</button>
+              <button
+                class="add-column__cancel"
+                type="button"
+                aria-label="Cancelar criação da coluna"
+                (click)="cancelAddingColumn()"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </form>
+        } @else {
+          <button class="add-column__trigger" type="button" (click)="startAddingColumn()">
+            <span aria-hidden="true">＋</span> Adicionar outra coluna
+          </button>
+        }
+      </div>
+    </section>
+
+    <p class="app-shell__storage-note">
+      Ao remover uma coluna, as tarefas vão para a coluna vizinha. Quadros e tarefas ficam salvos
+      neste navegador.
+    </p>
+  </main>
+</div>

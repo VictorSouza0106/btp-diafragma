@@ -1,0 +1,93 @@
+<section
+  class="kanban-column"
+  [attr.data-status]="column.id"
+  [class.kanban-column--progress]="column.id === progressColumnId"
+  [class.kanban-column--done]="column.id === doneColumnId"
+  [class.kanban-column--drag-over]="dragStore.overColumnId() === column.id"
+  [attr.aria-label]="column.title"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <div class="kanban-column__heading">
+    <div class="kanban-column__heading-row">
+      <span class="kanban-column__status-dot" aria-hidden="true"></span>
+      <h2 class="kanban-column__title">
+        @if (editingTitle()) {
+          <input
+            #titleInput
+            class="kanban-column__title-input"
+            type="text"
+            [value]="column.title"
+            [attr.aria-label]="'Nome da coluna ' + column.title"
+            maxlength="60"
+            (blur)="saveTitle(titleInput)"
+            (keydown.enter)="saveTitle(titleInput)"
+            (keydown.escape)="cancelTitleEdit()"
+          />
+        } @else {
+          <button
+            class="kanban-column__title-button"
+            type="button"
+            [attr.aria-label]="'Renomear coluna ' + column.title"
+            (click)="editTitle()"
+          >
+            {{ column.title }}
+          </button>
+        }
+      </h2>
+      <span class="kanban-column__count">{{ store.tasksFor(column.id).length }}</span>
+      <button
+        type="button"
+        class="kanban-column__remove"
+        [disabled]="store.activeBoard().columns.length === 1"
+        (click)="removeColumn()"
+      >
+        <span aria-hidden="true">×</span>
+        <span class="u-visually-hidden">Remover coluna {{ column.title }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="kanban-column__tasks">
+    @for (task of store.tasksFor(column.id); track task.id) {
+      <article
+        class="task-card"
+        draggable="true"
+        [class.task-card--dragging]="dragStore.taskId() === task.id"
+        (dragstart)="onDragStart($event, task.id)"
+        (dragend)="onDragEnd()"
+      >
+        <div class="task-card__header">
+          <span class="task-card__grip" aria-hidden="true">⠿</span>
+          <span class="task-card__kind">TAREFA</span>
+        </div>
+        <p class="task-card__title">{{ task.title }}</p>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true">＋</span>
+        <p class="empty-state__message">{{ column.emptyMessage }}</p>
+      </div>
+    }
+  </div>
+
+  <form class="task-form" (submit)="addTask($event, taskInput)">
+    <label class="u-visually-hidden" [for]="column.id">Nova tarefa em {{ column.title }}</label>
+    <input
+      #taskInput
+      class="task-form__input"
+      [id]="column.id"
+      [value]="draft()"
+      (input)="onDraftInput($event)"
+      type="text"
+      placeholder="Nova tarefa..."
+      autocomplete="off"
+      maxlength="160"
+      required
+    />
+    <button class="task-form__button" type="submit" aria-label="Adicionar tarefa">
+      <span aria-hidden="true">+</span>
+    </button>
+  </form>
+</section>

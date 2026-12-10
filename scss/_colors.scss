@@ -1,0 +1,54 @@
+$brand-main: #b7c9c9;
+$brand-secondary: #315b63;
+$brand-black: #292b2b;
+$brand-white: #f7f5f0;
+
+:root {
+  color-scheme: light;
+  --color-brand-main: #{$brand-main};
+  --color-brand-secondary: #{$brand-secondary};
+  --color-brand-black: #{$brand-black};
+  --color-brand-white: #{$brand-white};
+  --color-page: #{$brand-white};
+  --color-surface: color-mix(in srgb, #{$brand-white} 80%, white);
+  --color-column: color-mix(in srgb, #{$brand-main} 22%, #{$brand-white});
+  --color-card: color-mix(in srgb, #{$brand-white} 88%, white);
+  --color-input: color-mix(in srgb, #{$brand-white} 80%, white);
+  --color-text: #{$brand-black};
+  --color-text-muted: color-mix(in srgb, #{$brand-black} 75%, #{$brand-white});
+  --color-text-subtle: color-mix(in srgb, #{$brand-black} 70%, #{$brand-white});
+  --color-heading: #{$brand-secondary};
+  --color-border: color-mix(in srgb, #{$brand-main} 55%, #{$brand-white});
+  --color-border-strong: color-mix(in srgb, #{$brand-secondary} 35%, #{$brand-main});
+  --color-accent: #{$brand-secondary};
+  --color-accent-soft: color-mix(in srgb, #{$brand-main} 55%, #{$brand-white});
+  --color-accent-hover: color-mix(in srgb, #{$brand-secondary} 85%, #{$brand-black});
+  --color-action-text: #{$brand-white};
+  --color-focus: #{$brand-secondary};
+  --color-danger: #a23d3d;
+  --color-danger-soft: #f7e8e8;
+  --color-shadow: #292b2b12;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #{$brand-black};
+  --color-surface: color-mix(in srgb, #{$brand-black} 87%, #{$brand-main});
+  --color-column: color-mix(in srgb, #{$brand-black} 82%, #{$brand-main});
+  --color-card: color-mix(in srgb, #{$brand-black} 76%, #{$brand-main});
+  --color-input: color-mix(in srgb, #{$brand-black} 70%, #{$brand-main});
+  --color-text: #{$brand-white};
+  --color-text-muted: color-mix(in srgb, #{$brand-white} 72%, #{$brand-main});
+  --color-text-subtle: color-mix(in srgb, #{$brand-white} 58%, #{$brand-main});
+  --color-heading: #{$brand-white};
+  --color-border: color-mix(in srgb, #{$brand-black} 56%, #{$brand-main});
+  --color-border-strong: color-mix(in srgb, #{$brand-black} 32%, #{$brand-main});
+  --color-accent: #{$brand-main};
+  --color-accent-soft: color-mix(in srgb, #{$brand-black} 64%, #{$brand-secondary});
+  --color-accent-hover: color-mix(in srgb, #{$brand-main} 85%, #{$brand-white});
+  --color-action-text: #{$brand-black};
+  --color-focus: #{$brand-main};
+  --color-danger: #f1a1a1;
+  --color-danger-soft: #5b3434;
+  --color-shadow: #00000030;
+}

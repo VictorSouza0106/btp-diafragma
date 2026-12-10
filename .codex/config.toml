@@ -1,0 +1,6 @@
+# Configuração local do time do Diafragma.
+# Papéis descobertos nos arquivos .codex/agents/*.toml.
+[agents]
+enabled = true
+# O limite exclui o agente principal, que coordena os especialistas.
+max_concurrent_threads_per_session = 3
