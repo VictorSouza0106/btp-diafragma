@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 import { KanbanStore } from './modules/kanban/stores/kanban.store';
 import { dayString, localCivilDay } from './modules/kanban/stores/planned-dates';
 
@@ -35,7 +37,8 @@ describe('Kanban board', () => {
     localStorage.removeItem(LEGACY_KEY);
     localStorage.removeItem(THEME_KEY);
     document.documentElement.removeAttribute('data-theme');
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes)] }).compileComponents();
+    await TestBed.inject(Router).navigateByUrl('/');
   });
 
   it('switches between light and dark themes and restores the choice', async () => {

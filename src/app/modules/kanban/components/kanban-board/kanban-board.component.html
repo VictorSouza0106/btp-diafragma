@@ -1,25 +1,4 @@
-<div class="app-shell">
-  <header class="app-shell__topbar">
-    <div class="brand" aria-label="Diafragma">
-      <span class="brand__mark" aria-hidden="true"><span class="brand__mark-inner"></span></span>
-      <span class="brand__name">diafragma<span class="brand__period">.</span></span>
-    </div>
-    <div class="app-shell__workspace">
-      <span class="app-shell__workspace-status" aria-hidden="true"></span>
-      <span class="app-shell__workspace-label">Espaço de trabalho</span>
-      <button
-        type="button"
-        class="app-shell__theme-toggle"
-        [attr.aria-label]="theme() === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"
-        [attr.aria-pressed]="theme() === 'dark'"
-        (click)="toggleTheme()"
-      >
-        <span aria-hidden="true">{{ theme() === 'dark' ? '☀' : '☾' }}</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="app-shell__main">
+<div class="board-content">
     <section class="board-intro" aria-labelledby="board-title">
       <div class="board-intro__copy">
         <p class="board-intro__eyebrow">
@@ -157,5 +136,4 @@
       Ao remover uma coluna, as tarefas vão para a coluna vizinha. Quadros e tarefas ficam salvos
       neste navegador.
     </p>
-  </main>
 </div>
