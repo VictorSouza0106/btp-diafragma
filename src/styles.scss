@@ -35,6 +35,7 @@ body {
 .task-editor button:focus-visible, .task-editor input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
 .kanban-grid {
+  position: relative;
   display: flex;
   gap: 12px;
   overflow-x: auto;

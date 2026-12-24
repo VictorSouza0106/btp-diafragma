@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  color: var(--color-text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+  background: var(--color-page);
+
+  &__content { flex: 1 1 0; min-width: 0; }
+  &__topbar {
+    height: 76px;
+    padding: 0 4vw;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+  &__workspace { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--color-text-muted); font-size: 12px; white-space: nowrap; }
+  &__workspace-status { width: 7px; height: 7px; border-radius: 50%; background: var(--color-brand-main); }
+  &__theme-toggle, &__menu-button {
+    width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+    color: var(--color-text); background: var(--color-accent-soft); border: 1px solid var(--color-border-strong);
+    border-radius: 9px; font: inherit; cursor: pointer;
+  }
+  &__theme-toggle { margin-left: 10px; font-size: 19px; line-height: 1; }
+  &__menu-button svg { width: 20px; height: 20px; }
+  &__theme-toggle:hover, &__menu-button:hover { background: var(--color-column); }
+  &__main { width: 100%; max-width: 1470px; min-width: 0; margin: auto; padding: 64px 4vw 36px; }
+}
+
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  &__mark { width: 34px; height: 34px; display: grid; place-items: center; background: var(--color-brand-secondary); border-radius: 10px; }
+  &__mark-inner { width: 15px; height: 15px; border: 2px solid var(--color-brand-white); border-radius: 5px; transform: rotate(45deg); }
+  &__name { font-size: 22px; font-weight: 750; letter-spacing: -.07em; }
+  &__period { color: var(--color-brand-main); }
+}
+
+.sidebar {
+  position: sticky; top: 0; z-index: 11; flex: 0 0 248px; width: 248px; height: 100dvh;
+  display: flex; flex-direction: column; padding: 24px 12px 16px;
+  background: var(--color-surface); border-right: 1px solid var(--color-border);
+  &__heading { height: 52px; padding: 12px; display: flex; align-items: flex-start; justify-content: space-between; }
+  &__heading-label { color: var(--color-text-subtle); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+  &__nav { display: grid; gap: 6px; }
+  &__link, &__toggle {
+    position: relative; min-height: 46px; width: 100%; padding: 10px 12px;
+    display: flex; align-items: center; gap: 12px;
+    color: var(--color-text-muted); background: transparent; border: 0; border-radius: 9px;
+    font: inherit; font-size: 13px; font-weight: 650; text-align: left; text-decoration: none; cursor: pointer;
+  }
+  &__link svg, &__toggle svg { width: 20px; height: 20px; flex: none; }
+  &__link:hover, &__toggle:hover { background: var(--color-column); color: var(--color-text); }
+  &__link--active { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 750; }
+  &__link--active::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--color-accent); }
+  &__toggle { margin-top: auto; border-top: 1px solid var(--color-border); border-radius: 0 0 9px 9px; }
+  &__close { width: 34px; height: 34px; margin-top: -8px; color: var(--color-text); background: var(--color-accent-soft); border: 0; border-radius: 8px; font-size: 24px; line-height: 1; cursor: pointer; }
+  &__tooltip { display: none; }
+}
+
+.app-shell__theme-toggle:focus-visible,
+.app-shell__menu-button:focus-visible,
+.sidebar__link:focus-visible,
+.sidebar__toggle:focus-visible,
+.sidebar__close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 721px) {
+  .app-shell--collapsed {
+    .sidebar { flex-basis: 75px; width: 75px; }
+    .sidebar__heading-label, .sidebar__label { display: none; }
+    .sidebar__link, .sidebar__toggle { justify-content: center; }
+    .sidebar__link:hover .sidebar__tooltip, .sidebar__link:focus-visible .sidebar__tooltip,
+    .sidebar__toggle:hover .sidebar__tooltip, .sidebar__toggle:focus-visible .sidebar__tooltip {
+      display: block; position: absolute; z-index: 1; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+      padding: 7px 10px; white-space: nowrap; color: var(--color-text); background: var(--color-card);
+      border: 1px solid var(--color-border-strong); border-radius: 6px; box-shadow: 0 4px 12px var(--color-shadow);
+    }
+    .sidebar:has(:focus-visible) {
+      .sidebar__link:hover:not(:focus-visible) .sidebar__tooltip,
+      .sidebar__toggle:hover:not(:focus-visible) .sidebar__tooltip { display: none; }
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell__topbar { height: 68px; }
+  .app-shell__workspace-label, .app-shell__workspace-status { display: none; }
+  .app-shell__main { padding-top: 42px; }
+  .sidebar { display: none; position: fixed; inset: 0 auto 0 0; width: min(248px, 85vw); height: 100dvh; }
+  .sidebar--open { display: flex; }
+  .menu-backdrop { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; padding: 0; background: rgb(0 0 0 / 55%); border: 0; cursor: pointer; }
+}

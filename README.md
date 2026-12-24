@@ -38,6 +38,8 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+For a static deployment, configure the web server to serve `index.html` for application routes such as `/propostas`; otherwise direct visits and reloads can return a 404. The development server already provides this fallback.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

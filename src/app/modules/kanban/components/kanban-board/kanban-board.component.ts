@@ -4,10 +4,8 @@ import { KanbanColumnComponent } from '../kanban-column/kanban-column.component'
 import { GanttViewComponent } from '../gantt-view/gantt-view.component';
 import { KanbanDragStore } from '../../stores/kanban-drag.store';
 import { KanbanStore } from '../../stores/kanban.store';
+import { BoardViewService } from '../../stores/board-view.service';
 import { dateErrors } from '../../stores/planned-dates';
-
-type Theme = 'light' | 'dark';
-const THEME_STORAGE_KEY = 'diafragma.theme';
 
 @Component({
   selector: 'app-kanban-board',
@@ -18,9 +16,8 @@ const THEME_STORAGE_KEY = 'diafragma.theme';
 })
 export class KanbanBoardComponent {
   protected readonly store = inject(KanbanStore);
-  protected readonly theme = signal<Theme>('light');
   protected readonly isAddingColumn = signal(false);
-  protected readonly view = signal<'kanban' | 'gantt'>('kanban');
+  protected readonly view = inject(BoardViewService).view;
   protected readonly editingTaskId = signal<string | null>(null);
   protected readonly editingTask = computed(() => this.store.activeTasks().find((task) => task.id === this.editingTaskId()));
   protected readonly fieldErrors = signal<{ start?: string; end?: string }>({});
@@ -28,21 +25,6 @@ export class KanbanBoardComponent {
   private returnFocus: HTMLElement | null = null;
   private readonly dragStore = inject(KanbanDragStore);
   private readonly document = inject(DOCUMENT);
-
-  constructor() {
-    const savedTheme = this.document.defaultView?.localStorage.getItem(THEME_STORAGE_KEY);
-    this.setTheme(savedTheme === 'dark' ? 'dark' : 'light');
-  }
-
-  protected toggleTheme(): void {
-    this.setTheme(this.theme() === 'dark' ? 'light' : 'dark');
-  }
-
-  private setTheme(theme: Theme): void {
-    this.theme.set(theme);
-    this.document.documentElement.dataset['theme'] = theme;
-    this.document.defaultView?.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }
 
   protected createBoard(event: Event, input: HTMLInputElement): void {
     event.preventDefault();
